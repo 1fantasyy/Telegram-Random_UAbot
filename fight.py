@@ -1587,8 +1587,13 @@ async def war(cid, location, big_battle):
                 if randint(0, 2) == 2 or int(r.hget(member, 'weapon')) == 43:
                     r.hset(member, 'support', randint(16, 19), {'s_support': 30})
 
+    if cid == -1001211933154 and location != 'Висадка в Чорнобаївці' and \
+            choices([1, 0], [4, 96]) == [1]:
+        r.hincrby(win, 'strap', 1)
+        class_reward += '\n\U0001F31F +1'
+
     if class_reward:
-        class_reward = '\n' + class_reward
+        class_reward = ('' if reward.endswith('\n') else '\n') + class_reward.lstrip('\n')
 
     await sleep(10)
     r.hdel('battle' + str(cid), 'start')
