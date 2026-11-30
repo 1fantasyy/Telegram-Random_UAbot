@@ -3363,6 +3363,40 @@ async def status(message):
     else:
         msg += '\U0001f7e5 <a href="https://t.me/wordle1bot">/daily</a>\n'
 
+    feed_done = (r.hexists(uid, 'time') and int(r.hget(uid, 'time')) == day) or \
+                (r.hexists(uid, 'time22') and int(r.hget(uid, 'time22')) == day)
+    mine_done = (r.hexists(uid, 'time1') and int(r.hget(uid, 'time1')) == day) or \
+                (r.hexists(uid, 'time23') and int(r.hget(uid, 'time23')) == day)
+    woman_done = not (r.hexists(uid, 'woman') and int(r.hget(uid, 'woman')) > 0) or \
+                 (r.hexists(uid, 'time4') and int(r.hget(uid, 'time4')) == day)
+    work_done = not checkClan(uid) or \
+                (r.hexists(uid, 'clan_time') and int(r.hget(uid, 'clan_time')) == day)
+    quest_done = False
+    if r.hexists(uid, 'qt') and int(r.hget(uid, 'qt')) == day:
+        quest_values = r.hmget(uid, 'q1', 'q2', 'q3')
+        quest_done = int(quest_values[0]) == 0
+        if checkClan(uid, building='wall'):
+            quest_done = quest_done and int(quest_values[1]) == 0 and int(quest_values[2]) == 0
+    daily_done = r.hexists(uid, 'wordle_time') and int(r.hget(uid, 'wordle_time')) == day
+    if feed_done and mine_done and woman_done and work_done and quest_done and daily_done and \
+            (not r.hexists(uid, 'daily_bonus_day') or int(r.hget(uid, 'daily_bonus_day')) != day):
+        r.hincrby(uid, 'salt', 4)
+        r.hincrby(uid, 'packs', 25)
+        r.hincrby(uid, 'money', 100)
+        r.hincrby(uid, 'tape', 2)
+        bonus_msg = '\n\n✅ Нараховано бонус за виконання щоденних завдань:\n' \
+                    '🧂 +4 📦 +25 💵 +100 🌀 +2'
+        if checkClan(uid):
+            c = 'c' + r.hget(uid, 'clan').decode()
+            if int(r.hget(c, 'war')) == 1:
+                q_points(uid, 1)
+                bonus_msg += ' 🪙 +1'
+            else:
+                r.hincrby(c, 'technics', 5)
+                bonus_msg += ' 📡 +5'
+        r.hset(uid, 'daily_bonus_day', day)
+        msg += bonus_msg
+
     if r.hexists(uid, 'restriction'):
         ts1 = int(r.hget(uid, 'restriction_ts')) + 604800
         ts = datetime.fromtimestamp(ts1)
