@@ -1460,10 +1460,10 @@ async def war(cid, location, big_battle):
         reward_multiplier = battle_reward_multiplier if wc in (3, 13, 23) else 1
         reward_icon = '\U0001F52E: ' if reward_multiplier > 1 else ''
         ran = choice(['\U0001F3AF', '\U0001F3B2', '\U0001F3B3', '\u26BD', '\U0001F3C0', '\U0001F3B0'])
-        class_reward = f'{reward_icon}\U0001F54A +{2000 * reward_multiplier} {ran} +{reward_multiplier}\n' \
-                       f'\U0001F54A -1000 всім іншим учасникам битви.'
+        class_reward = f'{reward_icon}\U0001F54A +{2000 * reward_multiplier} {ran} +{reward_multiplier}'
         r.hincrby(ran, win, reward_multiplier)
         if wc in (3, 13, 23):
+            class_reward += '\n\U0001F54A -1000 всім іншим учасникам битви.'
             r.srem('fighters' + str(cid), win)
             for member in r.smembers('fighters' + str(cid)):
                 if check_vss(member):

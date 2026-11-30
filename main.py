@@ -3393,7 +3393,7 @@ async def status(message):
                 bonus_msg += ' 🪙 +1'
             else:
                 r.hincrby(c, 'technics', 5)
-                bonus_msg += ' 📡 +5'
+                bonus_msg += ' 📻 +5'
         r.hset(uid, 'daily_bonus_day', day)
         msg += bonus_msg
 
