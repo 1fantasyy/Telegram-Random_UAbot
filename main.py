@@ -987,24 +987,23 @@ async def no_nut(message):
     except:
         pass
 '''
-'''
 @dp.message_handler(commands=['ltop'])
 async def l_top(message):
     try:
         if message.chat.id != -1001211933154:
             msg = await top(message.chat.id, message.from_user.id, message.text)
-            await message.reply(msg)
+            if msg:
+                await message.reply(msg)
         else:
             await message.reply('В Соледарі ця команда недоступна.')
     except:
         pass
-'''
-'''
 @dp.message_handler(commands=['gtop'])
 async def g_top(message):
     try:
         msg = await top(111, message.from_user.id, message.text)
-        await message.reply(msg)
+        if msg:
+            await message.reply(msg)
     except:
         pass
 
@@ -1013,7 +1012,8 @@ async def g_top(message):
 async def i_top(message):
     try:
         msg = await itop(message.from_user.id, message.chat.id, message.chat.type, message.text)
-        await message.reply(msg)
+        if msg:
+            await message.reply(msg)
     except:
         pass
 
@@ -1025,10 +1025,10 @@ async def c_top(message):
         if message.chat.type == 'private':
             cid = -1001211933154
         msg = await ctop(222, message.from_user.id, message.text, cid)
-        await message.reply(msg, parse_mode='HTML')
+        if msg:
+            await message.reply(msg, parse_mode='HTML')
     except:
         pass
-'''
 
 @dp.message_handler(commands=['class'])
 async def classes(message):

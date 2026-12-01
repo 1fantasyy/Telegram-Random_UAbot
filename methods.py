@@ -467,12 +467,13 @@ def com(data):
     return msg, markup
 
 
+def claim_top_lock():
+    return r.set('top_global_lock', 1, nx=True, ex=300)
+
+
 async def top(sett, uid, text):
     try:
-        if r.hexists(uid, 'top_ts') == 0:
-            r.hset(uid, 'top_ts', 0)
-        if int(datetime.now().timestamp()) - int(r.hget(uid, 'top_ts')) >= 60:
-            r.hset(uid, 'top_ts', int(datetime.now().timestamp()))
+        if claim_top_lock():
             everyone = r.smembers(sett)
             rating = {}
             for member in everyone:
@@ -542,10 +543,7 @@ async def top(sett, uid, text):
 
 async def itop(uid, cid, chat, text):
     try:
-        if r.hexists(uid, 'top_ts') == 0:
-            r.hset(uid, 'top_ts', 0)
-        if int(datetime.now().timestamp()) - int(r.hget(uid, 'top_ts')) >= 60:
-            r.hset(uid, 'top_ts', int(datetime.now().timestamp()))
+        if claim_top_lock():
             result = ''
             if chat == 'supergroup' and cid != -1001211933154:
                 everyone = r.smembers(cid)
@@ -627,10 +625,7 @@ async def itop(uid, cid, chat, text):
 
 async def ctop(sett, uid, text, cid):
     try:
-        if r.hexists(uid, 'top_ts') == 0:
-            r.hset(uid, 'top_ts', 0)
-        if int(datetime.now().timestamp()) - int(r.hget(uid, 'top_ts')) >= 60:
-            r.hset(uid, 'top_ts', int(datetime.now().timestamp()))
+        if claim_top_lock():
             everyone = r.hkeys(sett)
             rating1, rating2, rating3 = {}, {}, {}
             prefix = ['', 'Банда', 'Клан', 'Гільдія', 'Угруповання',
