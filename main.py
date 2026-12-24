@@ -5660,14 +5660,15 @@ async def handle_query(call):
     #    else:
     #        await bot.answer_callback_query(callback_query_id=call.id, show_alert=True,
     #                                        text='Недостатньо погонів на рахунку')
-    #elif call.data.startswith('5_gifts'):
-    #    if int(r.hget(call.from_user.id, 'strap')) >= 1:
-    #        r.hincrby(call.from_user.id, 'strap', -1)
-    #        r.hincrby(call.from_user.id, 'packs_2024_2', 5)
-    #        await bot.answer_callback_query(callback_query_id=call.id, show_alert=True,
-    #                                        text='Ви успішно замовили 5 донбаських кошиків!')
-    #    else:
-    #        await bot.answer_callback_query(callback_query_id=call.id, show_alert=True)
+    elif call.data.startswith('5_gifts'):
+        if int(r.hget(call.from_user.id, 'strap')) >= 1:
+            r.hincrby(call.from_user.id, 'strap', -1)
+            r.hincrby(call.from_user.id, 'packs_2026_christmas', 5)
+            await bot.answer_callback_query(callback_query_id=call.id, show_alert=True,
+                                            text='Ви успішно замовили 5 різдвяних подарунків!')
+        else:
+            await bot.answer_callback_query(callback_query_id=call.id, show_alert=True,
+                                            text='Недостатньо погонів на рахунку')
 
     elif call.data.startswith('jew'):
         uid = call.from_user.id

@@ -85,8 +85,7 @@ def shop_msg(uid, mode):
             markup.add(InlineKeyboardButton(text='\U0001F304 Пригожин - \U0001F31F 1',
                                             callback_data='prigozhin'))
 
-        #markup.add(InlineKeyboardButton(text='\U0001F9C2 5 - \U0001F31F 1', callback_data='5_salt'),
-        #           InlineKeyboardButton(text='🧺 5 - \U0001F31F 1', callback_data='5_gifts'))
+        markup.add(InlineKeyboardButton(text='\U0001F381 5 - \U0001F31F 1', callback_data='5_gifts'))
 
         markup.add(InlineKeyboardButton(text='\U0001F4B5', callback_data='switch1'),
                    InlineKeyboardButton(text='\U0001F9C2', callback_data='switch3'))
@@ -98,6 +97,7 @@ def shop_msg(uid, mode):
               f'Шварценеггер, Медведчук в пікселі, Дуров, Доктор Попов, Дядя Мопс, Каневський, Герасімов).\n' \
               f'\U0001F309 Класове преміум фото 3 (Тамаев Асхаб, Калашніков, Кашпіровський, Роберт Райт, Джамбо,' \
               f' Поліцейський з Рубльовки, Олег Царьов, Сноуден, Охлобистін, Ржавий, Лапенко, Жуков).' \
+              f'\n\n\U0001F381 5 різдвяних подарунків.\n' \
               f'\n\n\U0001F3CB\uFE0F\u200D\u2642\uFE0F Прокачка русака або клану:\n\U0001F943 Настоянка глоду ' \
               f'- буст для новачків. Якщо в русака менше ніж 1000 сили і 5 інтелекту, то настоянка моментально' \
               f' додасть 1000 сили і 4 інтелекту.\n' \
