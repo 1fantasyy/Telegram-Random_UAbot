@@ -22,11 +22,11 @@ from constants.names import names, names_case
 from constants.classes import class_name, icons, icons_simple
 from constants.photos import p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, premium, premium2, premium3, stalker, default
 from content.buttons import battle_button, battle_button_2, battle_button_3, \
-    battle_button_4, sydorovych_raid_button, unpack, gift_unpack_2026, create_clan, clan_set, invite, buy_tools
+    battle_button_4, sydorovych_raid_button, unpack, create_clan, clan_set, invite, buy_tools
 from content.inventory import show_inventory, drop_item, change_item, upgrade_item, check_set, empty_backpack
 from content.merchant import merchant_msg
 from content.shop import shop_msg, salt_shop
-from content.packs import open_pack2, check_slot, open_gift2, open_gift4
+from content.packs import open_pack2, check_slot, open_gift2, open_gift4, open_christmas_gift_2026
 from content.quests import quests, quest, re_roll
 from content.wiki import wiki_text
 from content.dice import select_casino, dice, callback_dice
@@ -852,7 +852,7 @@ async def passport(message):
         if message.text.endswith(' -all'):
             active_promos = ['first_code', 'second_code', 'fifth_code', 'seventh_code',
                              'ninth_code', 'fourteenth_code', 'fifteenth_code', 'seventeenth_code',
-                             'active_clan', 'secret']
+                             'active_clan', 'secret', 'christmas_2026_code']
             activated = 0
             for code in active_promos:
                 if str(message.from_user.id).encode() in r.smembers(code):
@@ -1264,7 +1264,19 @@ async def promo_code(message):
         else:
             msg = message.text.split(' ')[1]
             uid = str(message.from_user.id).encode()
-            if msg.encode() in r.smembers('promo_codes'):
+            if msg == 'christmas_2026' and r.exists('christmas_2026_promo_revealed') and \
+                    uid not in r.smembers('christmas_2026_code'):
+                r.sadd('christmas_2026_code', message.from_user.id)
+                r.hincrby(message.from_user.id, 'strength', 250)
+                r.hincrby(message.from_user.id, 'packs_2026_christmas', 25)
+                r.hincrby(message.from_user.id, 'packs', 500)
+                r.hincrby(message.from_user.id, 'salt', 100)
+                r.hincrby(message.from_user.id, 'strap', 1)
+                r.hincrby(message.from_user.id, 'tape', 100)
+                await message.reply('\U0001F384 Різдвяний промокод активовано!'
+                                    '\n\U0001F4AA +250 \U0001F381 +25 \U0001F4E6 +500 '
+                                    '\U0001F9C2 +100 \U0001F31F +1 🌀 +100')
+            elif msg.encode() in r.smembers('promo_codes'):
                 if msg.startswith('soledar_n') and uid not in r.smembers('first_code'):
                     r.sadd('first_code', message.from_user.id)
 
@@ -1738,9 +1750,22 @@ async def pack(message):
 @dp.message_handler(commands=['gift'])
 async def pack(message):
     if r.hexists(message.from_user.id, 'name'):
-        if r.hexists(message.from_user.id, 'packs_2026') and int(r.hget(message.from_user.id, 'packs_2026')) > 0:
-            await message.reply('🎒 Донбаські рюкзаки: ' + str(int(r.hget(message.from_user.id, 'packs_2026'))) +
-                                '\n\nВідкрити?', reply_markup=gift_unpack_2026(message.from_user.id))
+        christmas_gifts = int(r.hget(message.from_user.id, 'packs_2026_christmas') or 0)
+        backpacks = int(r.hget(message.from_user.id, 'packs_2026') or 0)
+        if christmas_gifts or backpacks:
+            text = ''
+            markup = InlineKeyboardMarkup()
+            if christmas_gifts:
+                text += f'\U0001F381 Різдвяні подарунки: {christmas_gifts}\n'
+                markup.add(InlineKeyboardButton(
+                    text='\U0001F381 Відкрити різдвяний подарунок',
+                    callback_data=f'gift_unpack_2026_christmas_{message.from_user.id}'))
+            if backpacks:
+                text += f'🎒 Донбаські рюкзаки: {backpacks}\n'
+                markup.add(InlineKeyboardButton(
+                    text='🎒 Відкрити рюкзак',
+                    callback_data=f'gift_unpack_2026_{message.from_user.id}'))
+            await message.reply(text + '\nВідкрити?', reply_markup=markup)
 
 
 @dp.message_handler(commands=['skills'])
@@ -6095,7 +6120,13 @@ async def handle_query(call):
                 pass
             else:
                 r.hset('pack_ts', call.from_user.id, timestamp)
-                if call.data.startswith('gift_unpack_2026'):
+                if call.data.startswith('gift_unpack_2026_christmas_'):
+                    msg = open_christmas_gift_2026(call.from_user.id, call.data, call.message.text,
+                                                   call.message.chat.id)
+                    if msg:
+                        await bot.edit_message_text(msg[0], call.message.chat.id, call.message.message_id,
+                                                    reply_markup=msg[1])
+                elif call.data.startswith('gift_unpack_2026_'):
                     msg = open_gift4(call.from_user.id, call.data, call.message.text, call.message.chat.id)
                     if msg:
                         await bot.edit_message_text(msg[0], call.message.chat.id, call.message.message_id,

@@ -1364,6 +1364,108 @@ def open_gift3(uid, cdata, edit, cid):
 #     return False
 
 
+def open_christmas_gift_2026(uid, cdata, edit, cid):
+        markup = InlineKeyboardMarkup()
+        msg = ''
+        if uid != int(cdata.split('_')[-1]):
+            return False
+
+        if not cdata.startswith('gift_unpack_2026_christmas_'):
+            return False
+        if not r.hexists(uid, 'packs_2026_christmas') or int(r.hget(uid, 'packs_2026_christmas')) <= 0:
+            return False
+
+        r.hincrby(uid, 'packs_2026_christmas', -1)
+        r.hincrby(uid, 'opened', 1)
+        r.hincrby('all_opened', 'packs', 1)
+        r.hincrby('packs_2026_christmas', uid, 1)
+
+        ran = choices(range(1, 15), weights=[20, 18, 15, 10, 10, 5, 5, 3, 3, 3, 3, 2, 2, 1])[0]
+        if ran == 1:
+            effect = randint(1, 5)
+            if effect == 1:
+                r.hincrby(uid, 'strength', 1)
+                msg = '\u26AA В подарунку лежить одна Шоколапка.\n\U0001F4AA +1'
+            elif effect == 2:
+                r.hincrby(uid, 'injure', 1)
+                msg = '\u26AA В подарунку лежить цукерка Рачки.\n\U0001fa78 +1'
+            elif effect == 3:
+                r.hincrby(uid, 'sch', 1)
+                msg = '\u26AA В подарунку лежить Зоряне Сяйво.\n\U0001F464 +1'
+            elif effect == 4:
+                r.hincrby(uid, 'strength', 1)
+                msg = '\u26AA В подарунку лежить цукерка Бджілка.\n\U0001F4AA +1'
+            else:
+                hp(1, uid)
+                msg = '\u26AA В подарунку лежить м`ятний цукерок.\n\U0001fac0 +1'
+        elif ran == 2:
+            spirit(3000, uid, 0)
+            msg = '\u26AA У цьому подарунку лежить торбинка мандаринів.\n\U0001F54A +3000'
+        elif ran == 3:
+            r.hincrby(uid, 'money', 50)
+            msg = '\u26AA Знайдено конверт, всередині якого...\n\U0001F4B5 50 гривень.'
+        elif ran == 4:
+            msg = '\U0001f535 Знайдено упаковку цукерок Рошен!\n\U0001F9EA +2'
+            if int(r.hget(uid, 'support')) == 0:
+                r.hset(uid, 'support', 12, {'s_support': 2})
+            elif int(r.hget(uid, 'support')) not in (6, 10, 11, 20):
+                r.hincrby(uid, 's_support', 2)
+        elif ran == 5:
+            msg = '\U0001f535 Знайдено новорічну шапку.\n\U0001F3A9 +1'
+            if int(r.hget(uid, 'head')) == 0:
+                r.hset(uid, 'head', 6, {'s_head': 1})
+            elif int(r.hget(uid, 'head')) not in (3, 5):
+                r.hincrby(uid, 's_head', 1)
+        elif ran == 6:
+            increase_trance(20, uid)
+            vo = int(vodka(uid, 20))
+            msg = f'\U0001f535 Цей пакунок виявився ящиком Львівського Різдвяного!\n' \
+                  f'\U0001F44A +20 \u2622 +20 \U0001F54A +{vo}'
+        elif ran == 7:
+            msg = '\U0001f535 Ти думав що тут буде подарунок? Тримай повістку!'
+            if int(r.hget(uid, 'support')) == 0:
+                r.hset(uid, 'support', 11, {'s_support': 10})
+            else:
+                markup.add(InlineKeyboardButton(text='Взяти повістку', callback_data=f'gift_notice_{uid}'))
+        elif ran == 8:
+            msg = '\U0001f7e3 В цьому подарунку знаходиться повне відро олів`є\n\U0001F957 +1'
+            r.hset(uid, 'time', 0)
+        elif ran == 9:
+            salt = randint(1, 5)
+            r.hincrby(uid, 'salt', salt)
+            msg = f'\U0001f7e3 В цьому подарунку знаходиться кілька банок солоної карамелі\n\U0001F9C2 +{salt}'
+        elif ran == 10:
+            r.hincrby(uid, 'money', 500)
+            msg = '\U0001f7e3 Знайдено зимову куртку, а в ній заначку...\n\U0001F4B5 500 гривень.'
+        elif ran == 11:
+            r.hincrby(uid, 'tape', 1)
+            msg = '\U0001f7e3 В подарунку нічого немає, лише багато стрічки. Липкої.\n🌀 +1'
+        elif ran == 12:
+            try:
+                members = r.smembers(cid)
+                if not members:
+                    raise KeyError
+                for member in members:
+                    spirit(5000, member, 0)
+            except KeyError:
+                spirit(5000, uid, 0)
+            msg = '\U0001f7e1 Після відкриття цього подарунка сталася бавовна...\n' \
+                  '\U0001F54A +5000 всім в чаті'
+        elif ran == 13:
+            if int(r.hget(uid, 'weapon')) == 6:
+                r.hincrby(uid, 's_weapon', 10)
+            else:
+                markup.add(InlineKeyboardButton(text='Взяти скриньку Пандори',
+                                                callback_data=f'gift_box_{uid}'))
+            msg = '\U0001f7e1 Скринька Пандори [Зброя, міцність=10] - дарує ворогу \U0001F381 Донбаський ' \
+                  'подарунок в дуелі.'
+        else:
+            r.hincrby(uid, 'strap', 1)
+            msg = '\U0001f7e1 На передодні Різдва на Донбасі стається справжнє диво, святкове як зимова ' \
+                  'ніч веселе як коляда!\n\U0001F31F +1'
+        return msg, markup
+
+
 def open_gift4(uid, cdata, edit, cid):
     markup = InlineKeyboardMarkup()
     msg = ''

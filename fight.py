@@ -15,18 +15,33 @@ from content.inventory import check_set
 
 
 def special_battle_location(cid, regular_locations):
-    chance = 0
-    special_locations = []
-    for location_key in r.smembers('battle_special_locations'):
+    chance_field = 'soledar' if cid == -1001211933154 else 'regular'
+    default_chance = 50 if cid == -1001211933154 else 20
+    configured_chance = r.hget('battle_special_location_chances', chance_field)
+    try:
+        chance = int(configured_chance) if configured_chance is not None else default_chance
+    except ValueError:
+        chance = default_chance
+    chance = min(100, max(0, chance))
+
+    special_locations = list(r.smembers('battle_special_locations'))
+    christmas_location_key = b'christmas_2026'
+    if christmas_location_key not in special_locations:
+        special_locations.append(christmas_location_key)
+
+    available_locations = []
+    for location_key in special_locations:
         allowed_chats_key = f'battle_special_location_chats:{location_key.decode()}'
         allowed_chats = r.smembers(allowed_chats_key)
         if allowed_chats and str(cid).encode() not in allowed_chats:
             continue
-        special_locations.append(location_key)
-    if not special_locations or randint(1, 100) > chance:
+        available_locations.append(location_key)
+    if not available_locations or randint(1, 100) > chance:
         return choice(regular_locations)
 
-    location_key = choice(list(special_locations)).decode()
+    location_key = choice(available_locations).decode()
+    if location_key == 'christmas_2026':
+        return 'Битва біля новорічної ялинки'
     location = r.hget('battle_special_location_names', location_key)
     if location:
         return location.decode()
@@ -1557,10 +1572,11 @@ async def war(cid, location, big_battle):
             class_reward += f' \U0001F4FB +{3 * reward_multiplier}'
             r.hincrby('c' + r.hget(win, 'clan').decode(), 'technics', 3 * reward_multiplier)
     elif location == 'Битва біля новорічної ялинки':
-        class_reward = '\U0001F381: Всі бійці отримали подарунок.'
-        # winners = r.srandmember('fighters' + str(cid), 3)
+        gift_count = 3 if cid == -1001211933154 else 1
+        gift_word = 'подарунок' if gift_count == 1 else 'подарунки'
+        class_reward = f'\U0001F381: Всі бійці отримали по {gift_count} різдвяні {gift_word}.'
         for member in r.smembers('fighters' + str(cid)):
-            r.hincrby(member, 'packs_2024')
+            r.hincrby(member, 'packs_2026_christmas', gift_count)
 
     elif location == 'Битва за великодній кошик':
         class_reward = '🧺: Переможець отримав кошик.'
@@ -1603,6 +1619,9 @@ async def war(cid, location, big_battle):
     if location in ('Штурм Горлівки', 'Штурм ДАП', 'Розгром командного пункту'):
         end = ' завершено.'
     msg = location + end + winner + reward + class_reward
+    if cid == -1001211933154 and location == 'Битва біля новорічної ялинки' and \
+            r.set('christmas_2026_promo_revealed', 1, nx=True):
+        msg += '\n\n\U0001F384 Різдвяний промокод:\n<code>christmas_2026</code>'
     if not r.hexists(f'c{cid}', 'hints') or int(r.hget(f'c{cid}', 'hints')) == 0:
         msg += '\n\n/battle'
     await bot.delete_message(m.chat.id, m.message_id)
