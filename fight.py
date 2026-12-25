@@ -555,7 +555,7 @@ async def fight(uid1, uid2, un1, un2, t, mid):
 
         if weapon2 == 6:
             weapon = '\n\n\U0001F381 ' + names[name1] + ' отримав подарунок від свого суперника...'
-            r.hincrby(uid1, 'packs_2026', 1)
+            r.hincrby(uid1, 'packs_2026_christmas', 1)
             damage_weapon(uid2, c2)
 
         if weapon2 == 2 and t == 1 and int(r.hget(uid1, 'strength')) > 2000:
@@ -1527,6 +1527,7 @@ async def war(cid, location, big_battle):
         class_reward = f'{reward_icon}\U0001fac0 +100'
         if wc in (9, 19, 29):
             r.srem('fighters' + str(cid), win)
+            class_reward += f' \U0001F4AA +{reward_multiplier}'
             class_reward += '\n\U0001F464 +10 всім іншим учасникам битви.'
             for member in r.smembers('fighters' + str(cid)):
                 if check_vss(member):
@@ -1542,7 +1543,6 @@ async def war(cid, location, big_battle):
             class_reward += f' \U0001F4B5 +{20 * reward_multiplier}'
         if wc in (9, 19, 29):
             r.hincrby(win, 'strength', reward_multiplier)
-            class_reward += f' \U0001F4AA +{reward_multiplier}'
     elif location == 'Битва в темному провулку':
         reward_multiplier = battle_reward_multiplier if wc in (10, 20, 30) else 1
         reward_icon = '\U0001F6AC: ' if reward_multiplier > 1 else ''
@@ -1569,9 +1569,12 @@ async def war(cid, location, big_battle):
             class_reward += f' \U0001F4FB +{3 * reward_multiplier}'
             r.hincrby('c' + r.hget(win, 'clan').decode(), 'technics', 3 * reward_multiplier)
     elif location == 'Битва біля новорічної ялинки':
-        gift_count = 3 if cid == -1001211933154 else 1
-        gift_word = 'подарунок' if gift_count == 1 else 'подарунки'
-        class_reward = f'\U0001F381: Всі бійці отримали по {gift_count} різдвяні {gift_word}.'
+        if cid == -1001211933154:
+            gift_count = 3
+            class_reward = '\U0001F381: У Соледарі кожен учасник отримав 3 різдвяні подарунки.'
+        else:
+            gift_count = 1
+            class_reward = '\U0001F381: Кожен учасник отримав різдвяний подарунок.'
         for member in r.smembers('fighters' + str(cid)):
             r.hincrby(member, 'packs_2026_christmas', gift_count)
 

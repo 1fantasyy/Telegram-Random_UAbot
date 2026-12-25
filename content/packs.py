@@ -1457,7 +1457,7 @@ def open_christmas_gift_2026(uid, cdata, edit, cid):
             else:
                 markup.add(InlineKeyboardButton(text='Взяти скриньку Пандори',
                                                 callback_data=f'gift_box_{uid}'))
-            msg = '\U0001f7e1 Скринька Пандори [Зброя, міцність=10] - дарує ворогу \U0001F381 Донбаський ' \
+            msg = '\U0001f7e1 Скринька Пандори [Зброя, міцність=10] - дарує ворогу \U0001F381 різдвяний ' \
                   'подарунок в дуелі.'
         else:
             r.hincrby(uid, 'strap', 1)
