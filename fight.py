@@ -24,10 +24,7 @@ def special_battle_location(cid, regular_locations):
         chance = default_chance
     chance = min(100, max(0, chance))
 
-    special_locations = list(r.smembers('battle_special_locations'))
-    christmas_location_key = b'christmas_2026'
-    if christmas_location_key not in special_locations:
-        special_locations.append(christmas_location_key)
+    special_locations = [b'christmas_2026']
 
     available_locations = []
     for location_key in special_locations:
